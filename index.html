@@ -19,27 +19,31 @@ button{background:#111827;color:white;border:1px solid #374151;padding:22px 10px
 <body>
 <h1>👻 HORROR ESCAPE</h1>
 <div id="timer">35</div>
-<p id="msg">35 seconds. One real key, one fake key. Darkness everywhere.</p>
+<p id="msg">Rooms dey shuffle every tap. Good luck 😈</p>
 <button id="start" onclick="start()">START</button>
 <button id="torch" onclick="useTorch()">🔦 TORCH (3)</button>
 <div class="grid" id="rooms" style="margin-top:15px"></div>
 
 <script>
-let places=['🛏️ Bedroom','🍳 Kitchen','🛁 Bathroom','📚 Library','🛋️ Parlour','🚪 Main Door'];
-let keyPlace,fakePlace,time,timer,hasKey,playing=false,torch=3;
+let names=['🛏️ Bedroom','🍳 Kitchen','🛁 Bathroom','📚 Library','🛋️ Parlour','🚪 Main Door'];
+let order,keyId,fakeId,time,timer,hasKey,playing=false,torch=3;
+function shuffle(a){for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function draw(){
+  rooms.innerHTML=order.map(id=>`<button class="room" onclick="search(${id})">${names[id]}</button>`).join('');
+}
 function start(){
-  keyPlace=Math.floor(Math.random()*5);
-  do{fakePlace=Math.floor(Math.random()*5)}while(fakePlace==keyPlace);
+  keyId=Math.floor(Math.random()*5);
+  do{fakeId=Math.floor(Math.random()*5)}while(fakeId==keyId);
+  order=shuffle([0,1,2,3,4,5]);
   time=35;hasKey=false;playing=true;torch=3;updateTorch();
-  msg.textContent='Search quick! No trust every key...';
-  rooms.className='grid';
-  rooms.innerHTML=places.map((p,i)=>`<button class="room" onclick="search(${i})">${p}</button>`).join('');
+  msg.textContent='Search quick! House dey move...';
+  rooms.className='grid';draw();
   clearInterval(timer);
   timer=setInterval(()=>{
     time--;document.getElementById('timer').textContent=time;
     if(time==20)msg.textContent='⚠️ Footsteps dey come closer...';
     if(time==10)msg.textContent='😱 RUN! E don near!';
-    if(time<=0){playing=false;clearInterval(timer);msg.textContent='👻 TIME UP! House catch you.';rooms.innerHTML='';}
+    if(time<=0){playing=false;clearInterval(timer);msg.textContent='👻 TIME UP! Shuffle house catch you.';rooms.innerHTML='';}
   },1000);
   document.getElementById('timer').textContent=time;
 }
@@ -50,18 +54,9 @@ function useTorch(){
   torch--;updateTorch();rooms.classList.add('light');
   setTimeout(()=>rooms.classList.remove('light'),2000);
 }
-function search(i){
+function search(id){
   if(!playing)return;
-  if(i==5){
-    if(hasKey){playing=false;clearInterval(timer);msg.textContent='🎉 YOU ESCAPE! '+time+' seconds left. You be legend!';rooms.innerHTML='';}
-    else msg.textContent='🔒 Door lock. Real key first!';
-    return;
+  if(id==5){
+    if(hasKey){playing=false;clearInterval(timer);msg.textContent='🎉 YOU ESCAPE SHUFFLE HOUSE! '+time+' seconds left!';rooms.innerHTML='';return}
+    msg.textContent='🔒 Door lock! Rooms don shuffle again...';
   }
-  if(i==keyPlace&&!hasKey){hasKey=true;msg.textContent='🔑 REAL KEY! Go Main Door now!';}
-  else if(i==fakePlace&&!hasKey){time=Math.max(1,time-5);msg.textContent='😡 FAKE KEY! E break. -5 seconds!';fakePlace=-1;}
-  else if(hasKey)msg.textContent='No be door. Find Main Door!';
-  else{time=Math.max(1,time-3);msg.textContent='Nothing here... -3 seconds 😨';}
-}
-</script>
-</body>
-</html>
